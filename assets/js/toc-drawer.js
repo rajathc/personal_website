@@ -171,3 +171,68 @@
     holdStill();
     prefersReducedMotion.addEventListener('change', holdStill);
 })();
+
+// Reading list ("What I read in <month>"): a long note keeps its later
+// paragraphs in a div.reading-more. Wrap each one in a closed <details>, so
+// the browser holds the state: it announces expanded/collapsed, skips the
+// folded links, and opens the note itself when find-in-page or a #fragment
+// lands inside. The feed and a page without JS never see this: they have the
+// whole note. No CSS hides the text before this runs, on purpose: if this
+// script fails, the note stays whole
+(function() {
+    const notes = document.querySelectorAll('.reading-list .reading-more');
+    if (!notes.length) return;
+
+    // Phosphor caret-down (bold)
+    const CARET = '<svg width="16" height="16" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false">' +
+        '<path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></svg>';
+
+    notes.forEach((note) => {
+        const fold = document.createElement('details');
+        const summary = document.createElement('summary');
+        const title = note.closest('li').querySelector('.reading-head strong');
+        fold.className = 'reading-fold';
+        summary.innerHTML = '<span></span><span class="visually-hidden"></span>' + CARET;
+        const label = summary.firstChild;
+        // Several reads can each have one, so the name says which
+        if (title) label.nextSibling.textContent = ` about ${title.textContent.trim()}`;
+        // A link straight to something inside the note finds it open
+        fold.open = !!note.querySelector(':target');
+        note.replaceWith(fold);
+        fold.append(summary, note);
+
+        const relabel = () => {
+            label.textContent = fold.open ? 'Read less' : 'Read more';
+        };
+        relabel();
+        // Fires however it changed: a click, a key, find-in-page, a #fragment
+        fold.addEventListener('toggle', relabel);
+
+        let last = 0;
+        summary.addEventListener('click', (e) => {
+            e.preventDefault();
+            // The second click of a double click is not a second request
+            // (350ms, as in the lightbox)
+            if (e.timeStamp - last < 350) return;
+            last = e.timeStamp;
+            const was = summary.getBoundingClientRect();
+            fold.open = !fold.open;
+            relabel();
+            if (fold.open) {
+                // The control has gone to the foot of the note. For the same
+                // 350ms the text now under the pointer ignores it, so a
+                // double click cannot follow a link
+                note.style.pointerEvents = 'none';
+                setTimeout(() => { note.style.pointerEvents = ''; }, 350);
+            } else if (was.bottom > 0 && was.top < window.innerHeight) {
+                // Closing took away the text above the control. Scroll up by
+                // as much, so the control stays under the pointer and the
+                // reader isn't dropped further down the page
+                window.scrollBy({ top: summary.getBoundingClientRect().top - was.top, behavior: 'instant' });
+            } else {
+                // Closed from the keyboard with the control out of sight
+                summary.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+            }
+        });
+    });
+})();

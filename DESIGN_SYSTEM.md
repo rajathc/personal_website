@@ -66,6 +66,7 @@ Most display sizes are fluid `clamp()` values, so there is no separate mobile ta
 | Bookshelf metadata | 0.6875rem to 0.9375rem | smallest is the 11px kicker |
 | Reading list title (posts) | 1.25rem | 800, Bricolage |
 | Reading list author (posts) | 0.875rem | Bricolage, `--dim-text` |
+| Reading list Read more (posts) | 0.9375rem | bold, Bricolage, underlined like a link |
 
 ### Typography Scale
 - **Line Height**: 1.75 (body), 1.8 (post and page content), 1.15 (headings), 1.05 (post title)
@@ -333,7 +334,13 @@ All buttons have a minimum 44px by 44px target.
 - Head: Bricolage, title 1.25rem/800 as a normal post link, author 0.875rem in `--dim-text`, stars in Sligoil 1.0625rem (`--accent-strong`), lines 0.35rem apart (room for the 3px focus ring)
 - Books: the bookshelf thumb (`/images/books/thumbs/<id>.webp`, 120px wide, `alt=""`, `loading="lazy"`) shown at 56px with a 3px radius and 1px `--border-color` outline, left of the head with a 1.25rem gap; the column only exists when a cover is present (`li:has(> .reading-cover)`). Whole stars from the book's `rating` in `_data/books.json` (no half stars, as on the bookshelf)
 - Spacing: a 1px `--reading-rule` hairline above each read with 1.75rem either side, 1rem from head (or cover) to notes, notes at the full text width with normal paragraph rhythm; the last read ends at the panel's bottom padding, with no closing rule
-- Without CSS (`/feed.xml`) it reads as a plain heading and bulleted list: title, author, stars, cover, notes
+- Long notes fold: when a note runs past about three paragraphs, keep the first paragraph (it should stand alone as the teaser) and wrap everything after it in `<div class="reading-more">`, which must be the last thing in the `<li>`. Short notes get no div and no control. The div has no styling of its own (only its last paragraph drops its margin), so the feed, a page without JS and anything that reads the source show the whole note
+- On the site `toc-drawer.js` wraps that div in a closed `<details class="reading-fold">` and adds the `<summary>` control, so the state, the keyboard handling, the expanded/collapsed announcement, and opening for find-in-page and `#fragment` links are the browser's own. Never write the `<details>`, the control or its labels in a post. No CSS hides the text before the script runs: if the script fails, the note stays whole
+- Control: Bricolage 0.9375rem bold in `--link-color` with the link underline (2px `--accent-color`, 3px offset), then a 1em Phosphor caret-down (bold) in `--accent-strong`, 0.35rem after the label. Hover as links (`--accent-strong` text, `--text-color` underline); focus ring as buttons (3px `--accent-strong`, 2px offset, 4px radius). 44px tall (px, like `button`, because 1rem is under 16px on small phones), with 0.5rem side padding pulled back by a -0.5rem margin so the label stays on the text's left edge. Its accessible name ends with the read's title ("Read more about TITLE"; the title sits in a `.visually-hidden` span)
+- Collapsed: head, first paragraph, then "Read more" a paragraph gap below (the fold has -0.75rem margins to give back the 44px target's slack, so the read ends where a plain note would). Open: the text starts where the control was and nothing above moves; the control sits under the last paragraph (absolutely placed in `1rem + 44px` of bottom padding), reads "Read less" and its caret points up
+- Closing keeps the control where it is on screen (the script scrolls by the height removed, instantly). Closed from the keyboard with the control out of sight, it is scrolled back into view instead. A second click within 350ms is ignored, and the opened text ignores the pointer for 350ms (the lightbox's interval), so a double click neither shuts the note again nor follows a link
+- Motion: the opened text fades in over 0.18s (the `lightbox-in` keyframes, opacity only, so a `#fragment` target is not left 10px off); reduced motion stills it. Print: the whole note prints, folded or not, and the control does not (`::details-content` in the print block)
+- Without CSS (`/feed.xml`) it reads as a plain heading and bulleted list: title, author, stars, cover, notes. A long note is whole there: the fold exists only on the site, with JS on
 
 Template for one month (pick a book's `id`, `goodreads`, `author` and `rating` from `_data/books.json`; thumb `height` is 180 or 181, check the file):
 
@@ -358,11 +365,17 @@ Template for one month (pick a book's `id`, `goodreads`, `author` and `rating` f
             <span class="stars" role="img" aria-label="Rated 4 out of 5">★★★★</span>
         </p>
         <img class="reading-cover" src="/images/books/thumbs/BOOK_ID.webp" alt="" width="120" height="181" loading="lazy" decoding="async">
-        <p>NOTE</p>
+        <p>NOTE (a short note ends here; of a long one, this is the opening paragraph)</p>
+        <div class="reading-more">
+            <p>REST OF A LONG NOTE</p>
+            <p>...</p>
+        </div>
     </li>
 </ul>
 </section>
 ```
+
+Leave the `div.reading-more` out for a short note. It works the same in a read without a cover.
 
 ### Other
 - **Skip link**: accent fill, var(--on-accent) text, shown on focus
@@ -484,10 +497,12 @@ Template for one month (pick a book's `id`, `goodreads`, `author` and `rating` f
 - Keyboard navigation: arrow keys move between tabs; the TOC drawer keeps focus inside and closes on Escape
 - Skip-to-content link on every page
 - Hover states provide clear feedback
+- The reading list's Read more is a native `<summary>` built by `toc-drawer.js`: 44px target, the button focus outline, and its folded text is out of the tab order and the accessibility tree until opened
 
 ### Motion
 - `prefers-reduced-motion: reduce` turns off animations and transitions, and stops the 404 disc
 - Autoplaying post videos get native controls, and are paused under reduced motion (`toc-drawer.js`)
+- A folded reading-list note fades in over 0.18s when opened; the scroll correction on closing is always instant
 
 ### Typography
 - Body text is 1rem; the smallest text is 0.6875rem (the bookshelf kicker), in `--dim-text`

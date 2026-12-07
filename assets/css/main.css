@@ -1754,6 +1754,130 @@ button:focus-visible {
     line-height: 1;
 }
 
+/* Long notes fold. The paragraphs after the first sit in a div.reading-more,
+   which by itself is nothing: the feed, a page with JS off and anything that
+   reads the source have the whole note, as before. On the site toc-drawer.js
+   wraps that div in a closed <details class="reading-fold"> whose <summary>
+   is the Read more control, so the state is the browser's own: it announces
+   expanded/collapsed, keeps the folded links out of the tab order, and opens
+   the note when find-in-page or a #fragment lands inside it. Short notes
+   have no div and no control. */
+.post-content .reading-more > :last-child {
+    margin-bottom: 0;
+}
+
+/* The control is 44px tall for thumbs but its label is one line, so the fold
+   gives back the slack (0.75rem) above and below: the label sits a paragraph
+   gap under the text and the read still ends where a plain note would.
+   "details" is in the selector to outrank "li > :last-child" above. */
+.post-content .reading-list > li > details.reading-fold {
+    margin: -0.75rem 0;
+}
+
+/* Open: the summary still comes first in the DOM (it has to), but it is
+   placed under the text it opened, where a reader finishes. The text starts
+   where the control was, so nothing above it moves. */
+.post-content .reading-list > li > details.reading-fold[open] {
+    position: relative;
+    margin-top: 0;
+    padding-bottom: calc(1rem + 44px);
+}
+
+.reading-fold[open] > summary {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+}
+
+/* Bricolage, underlined like a link. Block, not flex or list-item: no marker
+   to remove in Firefox, and older Safari ignores flex on a summary. */
+.reading-fold > summary {
+    display: block;
+    width: fit-content;
+    /* Room for the focus ring; the label stays on the text's left edge */
+    margin-left: -0.5rem;
+    /* A 44px target around the one line. In px, as for button: 1rem is
+       under 16px on small phones */
+    padding: calc((44px - 1.25em) / 2) 0.5rem;
+    font-family: 'Bricolage Grotesque', 'Hubballi', 'Bricolage-fallback', sans-serif;
+    font-size: 0.9375rem;
+    font-weight: bold;
+    line-height: 1.25;
+    color: var(--link-color);
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    /* Keeps the focus ring clear of the screen edge when the script scrolls
+       the control back into view */
+    scroll-margin: 1rem 0;
+    transition: color 0.3s ease;
+}
+
+.reading-fold > summary::-webkit-details-marker {
+    display: none;
+}
+
+.reading-fold > summary > span:first-child {
+    text-decoration: underline;
+    text-decoration-color: var(--accent-color);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.3s ease;
+}
+
+.reading-fold > summary:hover {
+    color: var(--accent-strong);
+}
+
+.reading-fold > summary:hover > span:first-child {
+    text-decoration-color: var(--text-color);
+}
+
+.reading-fold > summary:focus-visible {
+    outline: 3px solid var(--accent-strong);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+/* Phosphor caret-down (bold), drawn by toc-drawer.js; it points up when open */
+.reading-fold > summary > svg {
+    width: 1em;
+    height: 1em;
+    margin-left: 0.35rem;
+    vertical-align: -0.15em;
+    color: var(--accent-strong);
+}
+
+.reading-fold[open] > summary > svg {
+    transform: rotate(180deg);
+}
+
+/* The opened text fades in with the lightbox's plain fade (the tabs' fadeIn
+   also rises 10px, which would leave a #fragment or find-in-page target that
+   far off); reduced motion stills it */
+.reading-fold[open] > .reading-more {
+    animation: lightbox-in 0.18s ease-out;
+}
+
+/* Paper has nothing to press: the whole note prints, folded or not, and the
+   control does not. The first rule stands alone because a browser without
+   ::details-content drops the whole rule. */
+@media print {
+    .reading-fold::details-content {
+        content-visibility: visible;
+    }
+
+    .reading-fold > summary {
+        display: none;
+    }
+
+    .post-content .reading-list > li > details.reading-fold,
+    .post-content .reading-list > li > details.reading-fold[open] {
+        margin: 0;
+        padding: 0;
+    }
+}
+
 /* ============ Homepage tabs ============ */
 .tabs-container {
     margin-top: 2rem;
