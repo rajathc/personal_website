@@ -289,6 +289,7 @@ All buttons have a minimum 44px by 44px target.
 - Responsive images use `<picture>` (WebP srcset + original fallback); the picture, its img and post videos are all block-level, so no inline descender gap sits under them
 - Captions (`.caption`): 0.875rem, left-aligned, opacity 0.8; camera details (`.caption-details`) on their own line at 0.8125rem
 - Portrait pairs (`.portrait-group`): side by side from 769px, stacked on mobile
+- A portrait figure on its own (`.image-container-portrait` directly in the post, outside a group): capped at 30rem and centred from 769px, edge to edge on mobile; give its `<source>` `sizes="(max-width: 768px) 100vw, 480px"`
 - Tap to open full size: see Lightbox
 
 ### Lightbox

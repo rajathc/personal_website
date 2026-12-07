@@ -2013,6 +2013,16 @@ button:focus-visible {
     }
 }
 
+/* A portrait figure on its own (not in a .portrait-group) would fill the
+   column and stand taller than the screen, so from tablet up it is capped
+   and centred. Phones keep it edge to edge. */
+@media (min-width: 769px) {
+    .post-content > .image-container-portrait {
+        max-width: 30rem;
+        margin-inline: auto;
+    }
+}
+
 .post-content .caption {
     margin: 0.875rem 0 0 !important;
     text-align: left;
