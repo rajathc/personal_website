@@ -1,5 +1,15 @@
 [
  {
+  "id": "11-the-hitchhiker-s-guide-to-the-galaxy",
+  "title": "The Hitchhiker's Guide to the Galaxy",
+  "series": "The Hitchhiker's Guide to the Galaxy, #1",
+  "author": "Douglas Adams",
+  "rating": 4.5,
+  "dateRead": "2026-12-07",
+  "goodreads": "https://www.goodreads.com/book/show/11.The_Hitchhiker_s_Guide_to_the_Galaxy",
+  "cover": "/images/books/11-the-hitchhiker-s-guide-to-the-galaxy.jpg"
+ },
+ {
   "id": "9189678-just-ride",
   "title": "Just Ride: A Radically Practical Guide to Riding Your Bike",
   "series": "",
@@ -1616,17 +1626,6 @@
   "cover": "/images/books/22034-the-godfather.jpg"
  },
  {
-  "id": "11-the-hitchhiker-s-guide-to-the-galaxy",
-  "title": "The Hitchhiker's Guide to the Galaxy",
-  "series": "The Hitchhiker's Guide to the Galaxy, #1",
-  "author": "Douglas Adams",
-  "rating": 0,
-  "dateRead": null,
-  "goodreads": "https://www.goodreads.com/book/show/11.The_Hitchhiker_s_Guide_to_the_Galaxy",
-  "cover": "/images/books/11-the-hitchhiker-s-guide-to-the-galaxy.jpg",
-  "status": "reading"
- },
- {
   "id": "573201-the-icarus-agenda",
   "title": "The Icarus Agenda",
   "series": "",
@@ -1725,6 +1724,17 @@
   "dateRead": null,
   "goodreads": "https://www.goodreads.com/book/show/31228.The_Prometheus_Deception",
   "cover": "/images/books/31228-the-prometheus-deception.jpg"
+ },
+ {
+  "id": "8695-the-restaurant-at-the-end-of-the-universe",
+  "title": "The Restaurant at the End of the Universe",
+  "series": "The Hitchhiker's Guide to the Galaxy, #2",
+  "author": "Douglas Adams",
+  "rating": 0,
+  "dateRead": null,
+  "goodreads": "https://www.goodreads.com/book/show/8695.The_Restaurant_at_the_End_of_the_Universe",
+  "cover": "/images/books/8695-the-restaurant-at-the-end-of-the-universe.jpg",
+  "status": "reading"
  },
  {
   "id": "31262-the-road-to-gandolfo",

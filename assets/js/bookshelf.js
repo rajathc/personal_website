@@ -16,7 +16,10 @@
 
     function stars(rating) {
         if (!rating) return '<span class="book-unrated">unrated</span>';
-        return `<span class="stars" role="img" aria-label="Rated ${rating} out of 5">${'★'.repeat(rating)}</span>`;
+        // A half star (4.5) shows as ½ after the whole ones. Goodreads only
+        // has whole stars, so halves come from goodreads-overrides.json
+        const whole = Math.floor(rating);
+        return `<span class="stars" role="img" aria-label="Rated ${rating} out of 5">${'★'.repeat(whole)}${rating > whole ? '½' : ''}</span>`;
     }
 
     // Fixed month names (not toLocaleDateString) so the text matches the
@@ -39,7 +42,7 @@
     function filtered() {
         const minRating = ratingEl.value;
         let out = books.filter(b => {
-            if (minRating && b.rating !== parseInt(minRating, 10)) return false;
+            if (minRating && Math.floor(b.rating) !== parseInt(minRating, 10)) return false;
             return true;
         });
         const sort = sortEl.value;

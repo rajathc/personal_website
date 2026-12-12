@@ -12,7 +12,8 @@
     </span>
     <span class="book-log-side">
         {%- if b.rating > 0 -%}
-        <span class="stars" role="img" aria-label="Rated {{ b.rating }} out of 5">{{ '★★★★★' | slice: 0, b.rating }}</span>
+        {%- assign whole = b.rating | floor -%}
+        <span class="stars" role="img" aria-label="Rated {{ b.rating }} out of 5">{{ '★★★★★' | slice: 0, whole }}{% if b.rating > whole %}½{% endif %}</span>
         {%- else -%}
         <span class="book-unrated">unrated</span>
         {%- endif -%}
